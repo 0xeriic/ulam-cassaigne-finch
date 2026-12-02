@@ -1,0 +1,72 @@
+Welcome to Walnut v8.0-alpha! Type "help;" to see all available commands.
+Starting Walnut session: Session/2026_12_02_22_09_10/
+
+[Walnut]$ eval c0main "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniq(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+Converted from brics:2 states - 7ms
+Converted from brics:1 states - 1ms
+____
+TRUE
+eval c0init "Aa,c ($pow2(a) & a>=2 & c>=8*a+1 & c<=24*a) => ($Yn(a,0,c) <=> c=24*a)";
+____
+TRUE
+eval c0rec "Aa,b,c ($pow2(a) & a>=2 & b>=1 & c>=8*a+1 & c<=24*a & (b<2*a | (b=2*a & c<=16*a))) => ($Yn(a,b,c) <=> (($Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+1) & ~$Ym(a,b,c,8*a)) | (~$Ym(a,b,c,2) & $Ym(a,b,c,4*a+1) & ~$Ym(a,b,c,8*a)) | (~$Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+1) & $Ym(a,b,c,8*a))))";
+____
+TRUE
+eval c0equiv "Aa,b,c ($pow2(a) & a>=2 & c<16*a) => ($Wn(a,b,c) <=> $Yn(a,b,c+8*a+1))";
+____
+TRUE
+eval c0split "Aa,b,c ($pow2(a) & a>=2 & c<16*a) => ($Wn(a,b,c) <=> ($Wn0(a,b,c) | $Wn1(a,b,c) | $Wn2(a,b,c) | $Wn3(a,b,c) | $Wn4(a,b,c) | $Wn5(a,b,c) | $Wn6(a,b,c)))";
+____
+TRUE
+eval m1 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniq(a,b,c) <=> ((b=2 & (c+1=4*a)) | (b=2*a & c+2=16*a)))";
+____
+FALSE
+eval m2 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniq(a,b,c) <=> ((b=2 & (c=0)) | (b=2*a & c+2=16*a)))";
+____
+FALSE
+eval m3 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniq(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+3=16*a)))";
+____
+FALSE
+eval m4 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniq(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a) | (b=3 & c=0)))";
+____
+FALSE
+eval m5 "Aa,c ($pow2(a) & a>=2 & c>=8*a+1 & c<=24*a) => ($Yn(a,0,c) <=> c+1=24*a)";
+____
+FALSE
+eval m6 "Aa,b,c ($pow2(a) & a>=2 & b>=1 & c>=8*a+1 & c<=24*a & (b<2*a | (b=2*a & c<=16*a))) => ($Yn(a,b,c) <=> (($Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+2) & ~$Ym(a,b,c,8*a)) | (~$Ym(a,b,c,2) & $Ym(a,b,c,4*a+2) & ~$Ym(a,b,c,8*a)) | (~$Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+2) & $Ym(a,b,c,8*a))))";
+____
+FALSE
+eval m7 "Aa,b,c ($pow2(a) & a>=2 & b>=1 & c>=8*a+1 & c<=24*a & (b<2*a | (b=2*a & c<=16*a))) => ($Yn(a,b,c) <=> (($Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+1) & ~$Ym(a,b,c,8*a-1)) | (~$Ym(a,b,c,2) & $Ym(a,b,c,4*a+1) & ~$Ym(a,b,c,8*a-1)) | (~$Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+1) & $Ym(a,b,c,8*a-1))))";
+____
+FALSE
+eval m8 "Aa,b,c ($pow2(a) & a>=2 & c<16*a) => ($Wn(a,b,c) <=> $Yn(a,b,c+8*a+2))";
+____
+FALSE
+eval m9 "Aa,b,c ($pow2(a) & a>=2 & b>=1 & c>=8*a+1 & c<=24*a & (b<2*a | (b=2*a & c<=16*a))) => ($Yn(a,b,c) <=> (($Ym(a,b,c,2) & $Ym(a,b,c,4*a+1)) | ($Ym(a,b,c,2) & $Ym(a,b,c,8*a)) | ($Ym(a,b,c,4*a+1) & $Ym(a,b,c,8*a))))";
+____
+FALSE
+def Yz "a>=1 & b>=0 & c>=0 & d>=1 & d<=4 & ((d=1 & ((c>=3*a & c+1<=5*a & b>=1 & $disj(c-3*a,b-1)) | (c>=5*a & c+1<=5*a+b & $disj(c-5*a,b)))) | (d=2 & c>=2*a & c<=4*a & b>=1 & $disj(c-2*a,b-1)) | (d=3 & c>=5*a & c+1<=5*a+b & $disj(c-5*a,b)) | (d=4 & ((c+1>=2*a+b & c+2<=4*a & b>=1 & $disj(c+1-2*a,b-1)) | (c+1>=4*a+b & c+2<=6*a & b>=1 & $disj(c+1-4*a,b-1)) | (c+1=6*a & b=0))))";
+def Ynz "a>=1 & b>=0 & c>=8*a+1 & c<=24*a & Ed,e (e>=1 & e<=4 & c=4*d+e & $Yz(a,b,d,e))";
+def Ymz "a>=1 & b>=0 & c>=8*a+1 & c<=24*a & d>=1 & d<=8*a & ((c>=8*a+1+d & $Ynz(a,b,c-d)) | (c<8*a+1+d & b>=1 & $Ynz(a,b-1,c+16*a-d)))";
+eval m10 "Aa,b,c ($pow2(a) & a>=2 & b>=1 & c>=8*a+1 & c<=24*a & (b<2*a | (b=2*a & c<=16*a))) => ($Ynz(a,b,c) <=> (($Ymz(a,b,c,2) & ~$Ymz(a,b,c,4*a+1) & ~$Ymz(a,b,c,8*a)) | (~$Ymz(a,b,c,2) & $Ymz(a,b,c,4*a+1) & ~$Ymz(a,b,c,8*a)) | (~$Ymz(a,b,c,2) & ~$Ymz(a,b,c,4*a+1) & $Ymz(a,b,c,8*a))))";
+____
+FALSE
+eval m10i "Aa,c ($pow2(a) & a>=2 & c>=8*a+1 & c<=24*a) => ($Ynz(a,0,c) <=> c=24*a)";
+____
+TRUE
+def Rvz "a>=1 & b=2 & (c=2 | c=4*a+1)";
+def Uniqz "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rvz(a,b,c) & ~$Hay(a,b,c)) | (~$Rvz(a,b,c) & $Hay(a,b,c) & ~$Two(a,b,c)))";
+eval m11 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniqz(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+____
+TRUE
+def Uniqm "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rv(a,b,c) & ~$Hay(a,b,c)) | (~$Rv(a,b,c) & $Hay(a,b,c) & ~$Multi(a,b,c)))";
+eval m12 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniqm(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+____
+FALSE
+def Bz2 "$pow2(a) & a>=2 & b>=0 & c>=0 & d<=3 & d=1 & c+1<=2*a & b>=1 & $disj(c+1,b-1)";
+def Wnz2 "$pow2(a) & a>=2 & b>=0 & c<16*a & Ed,e (e<=3 & c=4*d+e & $Bz2(a,b,d,e))";
+eval m13 "Aa,b,c ($pow2(a) & a>=2 & c<16*a) => ($Wn(a,b,c) <=> ($Wn0(a,b,c) | $Wn1(a,b,c) | $Wnz2(a,b,c) | $Wn3(a,b,c) | $Wn4(a,b,c) | $Wn5(a,b,c) | $Wn6(a,b,c)))";
+____
+FALSE
+
+[Walnut]$ 

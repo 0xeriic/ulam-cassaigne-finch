@@ -1,0 +1,1 @@
+4 43 CYCLE M=176 nE=3 period=5632 oddsPerPeriod=632 preperiodStart=25613219 l=89 p=25613219 q=25618851 bound=51243334

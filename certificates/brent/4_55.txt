@@ -1,0 +1,1 @@
+4 55 CYCLE M=224 nE=3 period=7168 oddsPerPeriod=856 preperiodStart=123001547 l=113 p=123001547 q=123008715 bound=246024598

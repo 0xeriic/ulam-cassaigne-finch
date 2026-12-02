@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\hy}{\hat y}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=flexible,keepspaces=true}
+
+\title{The fourth even term of the Ulam sequences $\U(4,2^m-1)$:\\ a proof of a conjecture of Cassaigne and Finch}
+\author{Eric Andrei Pupaza Mateica\\
+\small EINA, Universidad de Zaragoza\\
+\small ORCID: 0009-0002-7693-8196}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $b\equiv 3\pmod 4$, Finch conjectured that the Ulam sequence $\U(4,b)$ has exactly three even terms, $4$, $2b+4$ and $4b+4$, unless $b+1$ is a power of $2$, in which case there is a fourth one, $4b^2+2b-4$. Cassaigne and Finch gave, without proof, a closed formula for an indicator sequence of the odd terms of $\U(4,2^m-1)$ in terms of Pascal's triangle modulo $2$, and conjectured that it implies the fourth even term (their Conjecture~6.1). We prove this conjecture for every $m\ge 3$. For $b=2^m-1$ the even terms of $\U(4,b)$ below $4b^2+2b-4$ are exactly $4$, $2b+4$ and $4b+4$, and $4b^2+2b-4\in\U(4,b)$. In particular, $\U(4,2^m-1)$ has at least four even terms. We also prove that the closed formula of Cassaigne and Finch is correct. The proof reduces both statements, uniformly in $m$, to first-order sentences about the natural numbers with addition and two $2$-automatic predicates, which the theorem prover Walnut decides. To keep the automata small, we split the pairs of odd terms into $98$ classes. We report independent checks of the computation, including mutation tests. Finally, we certify the regularity of $\U(4,b)$ for every $b\equiv 3\pmod 4$ with $43\le b\le 91$, $b\ne 63$, and discuss why the cases $b=2^m-1$ are out of reach of such computations.
+\end{abstract}
+
+\section{Introduction}
+
+Let $a<b$ be coprime positive integers. The \emph{Ulam sequence} $\U(a,b)$ starts with $a$ and $b$. Each later term is the least integer greater than the previous term that can be written as a sum of two distinct earlier terms in exactly one way. A sequence is \emph{regular} if its sequence of consecutive differences is eventually periodic. Finch proved that $\U(a,b)$ is regular if it has finitely many even terms~\cite{Finch92}, and he conjectured exactly when this happens and how many even terms there are~\cite{FinchConj,FinchPatterns}. Schmerl and Spiegel proved that $\U(2,b)$ has exactly two even terms for odd $b\ge5$~\cite{SS}. Cassaigne and Finch proved that $\U(4,b)$ has exactly three even terms, $4$, $2b+4$ and $4b+4$, for $b\equiv1\pmod4$~\cite{CF}.
+
+For $b\equiv 3\pmod 4$, Finch's conjecture predicts the same three even terms, together with a fourth one, $4b^2+2b-4$, when $b+1$ is a power of $2$~\cite{FinchConj,CF}. This case is open~\cite{CF,Sheydvasser}. Hinman, Kuca, Schlesinger and Sheydvasser gave a finite criterion that certifies a single pair~\cite{HKSS}, and with it the regularity of $\U(4,b)$ is known for $b\in\{7,11,19,23,27,35,39\}$~\cite{HKSS,PM}; for $b=7$ the period had already been computed by Finch~\cite{FinchPatterns}. Gilson studied the logical complexity of these questions~\cite{Gilson}.
+
+Cassaigne and Finch observed that for $b=4k+3$ with $k=2^j-1$ the recurrence sequence $\hy$ below, which describes the odd terms as long as no further even terms appear, has a Pascal-triangle structure up to $n_0=32(k+1)^2$. They gave a closed formula for it and stated the following conjecture~\cite[Conjecture~6.1]{CF}. Let $\hy_n$ be the sequence given by $\hy_1=\dots=\hy_{8k+7}=0$, $\hy_{8k+8}=1$ and, for $n>8k+8$,
+\begin{equation}\label{eq:rec}
+  \hy_n=\delta\bigl(\hy_{n-2}+\hy_{n-4k-5}+\hy_{n-8k-8}-1\bigr),
+\end{equation}
+where $\delta(0)=1$ and $\delta(i)=0$ for $i\neq0$. As long as $4$, $2b+4$ and $4b+4$ are the only even terms involved, $\hy_n=1$ if and only if $2n-12k-13\in\U(4,b)$; see Section~\ref{sec:red}.
+
+\begin{conjecture}[Cassaigne--Finch]\label{conj}
+Let $k=2^j-1$ with $j\ge1$ and $n_0=32(k+1)^2$. Then $\sum_{p<q,\ p+q=n}\hy_p\hy_q\ne1$ for $20k+23<n<n_0$, and $\sum_{p<q,\ p+q=n_0}\hy_p\hy_q=1$.
+\end{conjecture}
+
+Cassaigne and Finch noted that it would imply that $\U(4,2^{j+2}-1)$ has at least four even terms, and that they had not attempted a proof~\cite{CF}. We prove it, together with the statement about even terms that it was meant to give.
+
+\begin{theorem}\label{thm:main}
+Let $m\ge3$ and $b=2^m-1$. Then:
+\begin{enumerate}
+  \item the even terms of $\U(4,b)$ smaller than $4b^2+2b-4$ are exactly $4$, $2b+4$ and $4b+4$;
+  \item $4b^2+2b-4\in\U(4,b)$;
+  \item the closed formula of Cassaigne and Finch (Section~\ref{sec:closed}) gives $\hy_n$ for $1\le n\le n_0$;
+  \item Conjecture~\ref{conj} holds for $k=2^{m-2}-1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}
+For every $m\ge3$, the Ulam sequence $\U(4,2^m-1)$ has at least four even terms.
+\end{corollary}
+
+The cases $b=15$ and $b=31$ are exactly the open cases of Finch's conjecture for $\U(4,b)$ with $b\le 40$ in~\cite{PM}. Theorem~\ref{thm:main} gives their fourth even term, but it does not decide whether there are more, and the regularity of $\U(4,2^m-1)$ remains open for $m\ge4$. For $b=7$, \cite{PM} shows that the even terms are exactly $4,18,32,206$.
+
+\paragraph{Method.} Write $x=k+1=(b+1)/4=2^{m-2}$. We write every index as $n=16x(L-1)+s$ with $L\ge0$ and $8x+1\le s\le 24x$, and work with the variables $x,L,s$ instead of $n$. In these coordinates the closed formula, the recurrence~\eqref{eq:rec} and the count of representations in Conjecture~\ref{conj} can all be written as first-order formulas over $(\mathbb N,+)$ with two extra predicates: ``$x$ is a power of $2$'' and ``$h$ and $l$ have disjoint binary expansions''. Both predicates are recognised by finite automata reading the base-$2$ expansions. By the theorem of B\"uchi, Bruy\`ere and others (see~\cite{Shallit}), such sentences are decidable, and the theorem prover Walnut~\cite{Mousavi,Shallit} decides them by building the automata. The variable $x$ is universally quantified, so a single run covers every $m$.
+
+The direct formulation of ``exactly one representation'' produces automata that are too large. We avoid this by splitting the pairs $(p,q)$ into $98$ classes according to the branch of the closed formula that contains each of $p$ and $q$ and to a carry bit (Section~\ref{sec:walnut}).
+
+\section{Preliminaries}\label{sec:red}
+
+Throughout, $m\ge 3$, $b=2^m-1$, $x=(b+1)/4=2^{m-2}\ge2$, $k=x-1$, $U=\U(4,b)$, $n_0=32x^2$ and $E_0=4b^2+2b-4=64x^2-24x-2$. For an odd integer $u$ let
+\[
+  n(u)=\frac{u+12x+1}{2},\qquad\text{so that}\qquad u=2n(u)-12k-13 .
+\]
+For an even integer $t$ let $N(t)=(t+24x+2)/2$. Then $n(u_1)+n(u_2)=N(u_1+u_2)$ for odd $u_1,u_2$. In particular $n(b)=8x$, $N(2b+4)=16x+2$, $N(4b+4)=20x+1$ and $N(E_0)=32x^2=n_0$. Let $\chi_n=1$ if $n=n(u)$ for an odd $u\in U$, and $\chi_n=0$ otherwise.
+
+\begin{lemma}\label{lem:start}
+$U\cap[1,b]=\{4,b\}$, $b+2\notin U$, $b+4\in U$, no even integer in $(4,2b+4)$ lies in $U$, and $2b+4\in U$.
+\end{lemma}
+
+\begin{proof}
+An integer in $(4,b)$ would need a representation by terms smaller than it, and only $4$ is available. The only representation of $b+2$ would be $4+(b-2)$, and $b-2\notin U$. The integer $b+4=4+b$ has exactly one representation. Let $t$ be even with $b<t<2b+4$ and assume that no even integer in $(b,t)$ is in $U$. Then $4$ is the only even term below $t$, so $t$ is not a sum of two distinct even terms. A sum of two distinct odd terms is at least $b+(b+4)=2b+4$, because $b+2\notin U$. Hence $t\notin U$. Finally, $2b+4=b+(b+4)$ is the only representation of $2b+4$: the even terms below it are just $4$, and any other odd pair is larger.
+\end{proof}
+
+\begin{lemma}\label{lem:odd}
+Let $u>b$ be odd and suppose that the even terms of $U$ below $u$ are among $4$, $2b+4$, $4b+4$. Then $u\in U$ if and only if exactly one of $u-4$, $u-2b-4$, $u-4b-4$ is an odd term of $U$ whose companion even term is in $U$ and below $u$.
+\end{lemma}
+
+\begin{proof}
+An odd number is a sum of an even and an odd term, and the two summands are automatically distinct.
+\end{proof}
+
+\section{The closed formula}\label{sec:closed}
+
+Let $z(h,l)=1$ if $h,l\ge0$ and the binary expansions of $h$ and $l$ have no common $1$ (equivalently, $\binom{h+l}{h}$ is odd), and $z(h,l)=0$ otherwise. Every integer $n\ge -8x+1$ can be written uniquely as
+\[
+  n=16x\,l+4c+r,\qquad l\ge -1,\quad 2x\le c\le 6x-1,\quad 1\le r\le 4 .
+\]
+The formula of Cassaigne and Finch~\cite[Section~6]{CF}, written with $x=k+1$, defines $Y_n$ as follows; in every case not listed, $Y_n=0$.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$r$ & range of $c$ & $Y_n$\\
+\midrule
+$1$ & $3x\le c\le 5x-1$ & $z(c-3x,\,l)$\\
+$1$ & $5x\le c\le 5x+l$ & $z(c-5x,\,l+1)$\\
+$2$ & $2x\le c\le 4x-1$ & $z(c-2x,\,l)$\\
+$3$ & $5x\le c\le 5x+l$ & $z(c-5x,\,l+1)$\\
+$4$ & $2x+l\le c\le 4x-2$ & $z(c+1-2x,\,l)$\\
+$4$ & $4x+l\le c\le 6x-2$ & $z(c+1-4x,\,l)$\\
+$4$ & $c=6x-1$ & $\delta(l+1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In Walnut we use $L=l+1\ge0$ and $s=4c+r\in[8x+1,24x]$, so that $n=16x(L-1)+s$. For $L=0$ the formula gives $Y_n=1$ only at $n=8x$. Indices $n\le0$ occur only in this block and play no role.
+
+\section{Reduction to two finite-form statements}\label{sec:reduction}
+
+For an integer $N$ let
+\[
+  R(N)=\#\{(p,q): 1\le p<q,\ p+q=N,\ Y_p=Y_q=1\}+\rho(N),
+\]
+where $\rho(N)=1$ if $N\in\{16x+4,\,20x+3,\,24x+2\}$ and $\rho(N)=0$ otherwise. These three values are $N(2b+8)$, $N(4b+8)$ and $N(6b+8)$, the sums of two distinct elements of $\{4,2b+4,4b+4\}$.
+
+\begin{proposition}\label{prop:red}
+Fix $x=2^{m-2}\ge2$ and suppose that:
+\begin{enumerate}
+  \item[(I)] $Y_n=0$ for $-8x+1\le n<8x$, $Y_{8x}=1$, and $Y_n=\delta(Y_{n-2}+Y_{n-4x-1}+Y_{n-8x}-1)$ for $8x+1\le n\le n_0$;
+  \item[(II)] for $16x+2\le N\le 32x^2$, we have $R(N)=1$ if and only if $N\in\{16x+2,\,20x+1,\,32x^2\}$.
+\end{enumerate}
+Then all four statements of Theorem~\ref{thm:main} hold for $b=4x-1$.
+\end{proposition}
+
+\begin{proof}
+Since $4x+1=4k+5$ and $8x=8k+8$, (I) says that $Y$ has the initial values of $\hy$ and satisfies~\eqref{eq:rec} for $8x+1\le n\le n_0$. Hence $Y_n=\hy_n$ for $1\le n\le n_0$, which is statement~3.
+
+For $b<t\le E_0$ let $H(t)$ be the claim: the even terms of $U$ below $t$ are those of $4,2b+4,4b+4$ that are below $t$, and $\chi_n=Y_n$ for every $n\ge1$ of the form $n=n(u)$ with $u<t$ odd. For $t=b+1$ it follows from Lemma~\ref{lem:start}, because $\chi_n=0=Y_n$ for $1\le n<8x$ and $\chi_{8x}=1=Y_{8x}$. Below we show, for every $t$ with $b<t\le E_0$ such that $H(t)$ holds, how to decide whether $t\in U$. For $t<E_0$ this gives $H(t+1)$, so by induction $H(t)$ holds for $b<t\le E_0$, and $H(E_0)$ is statement~1. For $t=E_0$ it gives $E_0\in U$, which is statement~2.
+
+So let $b<t\le E_0$ and assume $H(t)$. If $t$ is odd, then $t\ge b+2$, so $n=n(t)\ge 8x+1$. Also $n<N(E_0)=n_0$. For $e\in\{4,2b+4,4b+4\}$ with $e<t$, $e\in U$ by $H(t)$. If $e\ge t$, then $n(t-e)=n-e/2<8x$ and $t-e\le0$, so both $\chi$ and $Y$ vanish there. The indices $n-e/2$ are $n-2$, $n-4x-1$ and $n-8x$, and $n-8x\ge1$. By Lemma~\ref{lem:odd} and $H(t)$, $\chi_n=\delta(Y_{n-2}+Y_{n-4x-1}+Y_{n-8x}-1)=Y_n$ by (I).
+
+If $t$ is even and $t<2b+4$, then $t\notin U$ by Lemma~\ref{lem:start}. If $t$ is even and $2b+4\le t\le E_0$, let $N=N(t)$, so $16x+2\le N\le 32x^2$. The representations of $t$ as a sum of two distinct odd terms correspond bijectively to pairs $p<q$ with $p+q=N$ and $\chi_p=\chi_q=1$; all odd terms are at least $b$, so $p,q\ge 8x\ge1$, and $q<N\le n_0$. By $H(t)$ these are exactly the pairs counted in $R(N)$. The representations as a sum of two distinct even terms use terms below $t$, which by $H(t)$ lie in $\{4,2b+4,4b+4\}$. Their pairwise sums are $2b+8$, $4b+8$ and $6b+8$, and they are distinct. Each sum is larger than both of its summands, so if $t$ equals one of them, both summands are below $t$ and lie in $U$ by $H(t)$, and $t$ has exactly one such representation. Hence $t$ has exactly $R(N)$ representations, and by (II) $t\in U$ if and only if $t\in\{2b+4,\,4b+4,\,E_0\}$.
+
+Finally, $N(4b+8)=20x+3=20k+23$, so the range $20k+23<n<n_0$ of Conjecture~\ref{conj} lies inside the range of (II) and avoids the three values of $\rho$ except $N=24x+2$. At $N=24x+2$, (II) gives $R(N)\ne1$, and Lemma~\ref{lem:many} below shows that the sum in the conjecture is at least $2$ there. Elsewhere in the range, $R(N)$ is the sum in the conjecture, because $Y=\hy$ up to $n_0$. This gives statement~4.
+\end{proof}
+
+\begin{lemma}\label{lem:many}
+For $N=24x+2$ there are at least two pairs $p<q$ with $p+q=N$ and $Y_p=Y_q=1$.
+\end{lemma}
+
+\begin{proof}
+Take $l=0$ in the table of Section~\ref{sec:closed}, so $n=4c+r$. The index $8x+4$ has $(c,r)=(2x,4)$ and $16x-4$ has $(c,r)=(4x-2,4)$; both lie in the first row with $r=4$, with values $z(1,0)=1$ and $z(2x-1,0)=1$. The index $8x+6$ has $(c,r)=(2x+1,2)$ and $16x-2$ has $(c,r)=(4x-1,2)$, with values $z(1,0)=1$ and $z(2x-1,0)=1$. Hence $(8x+4,\,16x-2)$ and $(8x+6,\,16x-4)$ are two such pairs, and they are distinct with $p<q$ because $8x+6<16x-4$ for $x\ge2$.
+\end{proof}
+
+Walnut also confirms this (the sentence \texttt{i6b8} of Section~\ref{sec:checks}). Numerically, the number of such pairs is $2x-1$ for $x=2^j$, $1\le j\le7$.
+
+\section{The Walnut proof}\label{sec:walnut}
+
+Walnut works with natural numbers written in base $2$, most significant digit first. We use two regular predicates:
+\begin{lstlisting}
+reg pow2 msd_2 "0*10*";
+reg disj msd_2 msd_2 "([0,0]|[0,1]|[1,0])*";
+\end{lstlisting}
+so that \texttt{\$pow2(a)} means that $a$ is a power of $2$ and \texttt{\$disj(h,l)} means $z(h,l)=1$ for $h,l\ge0$. The variable \texttt{a} is $x$. A product $16x\cdot L$ never occurs: the index $n$ is represented by the pair of variables $(L,s)$, and the relation $n'=n-d$ or $p+q=N$ is expressed by linear conditions on these pairs together with a carry.
+
+\paragraph{The formula $Y$ and statement (I).} The predicate \texttt{Y(a,L,c,r)} encodes the table of Section~\ref{sec:closed} with $L=l+1$. Then \texttt{Yn(a,L,s)} holds when $s=4c+r$ with $1\le r\le4$ and \texttt{Y(a,L,c,r)}. The predicate \texttt{Ym(a,L,s,d)} is the value at index $n-d$ for $1\le d\le 8x$; it takes it from the same block if $s-d\ge 8x+1$, and from block $L-1$ at position $s+16x-d$ otherwise. Statement~(I) consists of the two sentences \texttt{init} and \texttt{rec} in Appendix~\ref{app}. The bound $n\le n_0$ becomes $L<2x$, or $L=2x$ and $s\le 16x$.
+
+\paragraph{Statement (II).} For sums it is convenient to start each block at $0$. Let $u=s-8x-1\in[0,16x)$, and write $u=4c'+r'$ with $c'=c-2x$ and $r'=r-1$. The predicate \texttt{W(a,L,c',r')} is the same table in these coordinates, and \texttt{Wn(a,L,u)} is the analogue of \texttt{Yn}. The sentence \texttt{equiv} states that \texttt{Wn(a,L,u)} holds if and only if \texttt{Yn(a,L,u+8a+1)} holds. If $p$ and $q$ have coordinates $(L_1,u_1)$ and $(L_2,u_2)$, then $p+q=16x(L'-1)+2+u'$ with $u'\in[0,16x)$, where either $L'=L_1+L_2$ and $u'=u_1+u_2$, or $L'=L_1+L_2+1$ and $u'=u_1+u_2-16x$. We call the second case a carry. The order $p<q$ is the lexicographic order on $(L,u)$. The range $16x+2\le N\le 32x^2$ of (II) becomes $L'\ge2$, and either $L'<2x$ or $L'=2x$ and $u'\le16x-2$. The three exceptional values $16x+2$, $20x+1$, $32x^2$ are $(L',u')=(2,0)$, $(2,4x-1)$, $(2x,16x-2)$, and the values where $\rho=1$ are $(2,2)$, $(2,4x+1)$, $(2,8x)$. Pairs may a priori involve indices $n\le0$ of block $L=0$, but \texttt{init} shows that $W$ vanishes on that block except at $n=8x$, so they contribute nothing and the count equals $R(N)$.
+
+\paragraph{The class decomposition.} A first formulation, with a predicate for ``$(d,e)$ is the smaller element of a pair for $N$'' and a universal quantifier for uniqueness, exhausted the memory available. The automaton for that predicate alone has $15\,909$ states. Instead, we split the closed formula into its seven nonzero branches $B_0,\dots,B_6$ (the rows of the table). The sentences \texttt{split} and \texttt{disjoint} state that every index with $W=1$ lies in exactly one branch. Every pair $p<q$ then has a unique class $(i,j,t)$: $p\in B_i$, $q\in B_j$, and $t\in\{0,1\}$ is the carry. This gives $7\cdot7\cdot2=98$ classes. For each class $\kappa$ we define:
+\begin{itemize}
+  \item $P_\kappa(N,p)$: $p$ is the smaller element of a pair of class $\kappa$ with sum $N$;
+  \item $X_\kappa(N)$: there is such a pair;
+  \item $G_\kappa(N,p)$: there is such a pair whose smaller element is larger than $p$;
+  \item $T_\kappa(N)$: there are at least two such pairs, i.e.\ some $p$ with $P_\kappa(N,p)$ and $G_\kappa(N,p)$.
+\end{itemize}
+Order the classes as $\kappa_0,\dots,\kappa_{97}$ and let $S_i=X_{\kappa_i}\lor\dots\lor X_{\kappa_{97}}$. Then $N$ has at least one pair if and only if \texttt{Hay}$=S_0$ holds, and at least two pairs if and only if \texttt{Two} holds, where
+\[
+  \texttt{Two}=\bigvee_{i}\bigl(X_{\kappa_i}\land S_{i+1}\bigr)\ \lor\ \bigvee_{\kappa}T_\kappa .
+\]
+The first part detects two nonempty classes and the second two pairs in the same class. With \texttt{Rv} the set where $\rho=1$, the predicate
+\[
+  \texttt{Uniq}=(\texttt{Rv}\land\lnot\texttt{Hay})\lor(\lnot\texttt{Rv}\land\texttt{Hay}\land\lnot\texttt{Two})
+\]
+says that $R(N)=1$, and the sentence \texttt{main} is statement~(II).
+
+\paragraph{Result.} The command file defines all predicates and evaluates six sentences: \texttt{equiv}, \texttt{split}, \texttt{disjoint}, \texttt{main}, \texttt{init}, \texttt{rec}. Walnut~8.0-alpha (commit \texttt{c61231a}) returns \texttt{TRUE} for all six. A run from a clean installation takes about $30$ minutes with a $7$~GB Java heap on a desktop computer. Together with Proposition~\ref{prop:red} and Lemma~\ref{lem:many} this proves Theorem~\ref{thm:main}.
+
+\section{Checks}\label{sec:checks}
+
+Walnut is a decision procedure, so the remaining risk is that the sentences do not say what we intend. We made the following checks.
+
+\paragraph{Brute force.} A separate program computes $\U(4,2^m-1)$ from the definition, without the recurrence, up to $E_0$ for $3\le m\le 11$ (so $b\le 2047$ and $E_0\approx1.7\cdot10^7$). In every case the even terms up to $E_0$ are exactly $4$, $2b+4$, $4b+4$, $E_0$.
+
+\paragraph{The formulas.} A second program reimplements the predicates \texttt{Y} and \texttt{W} from the command file and checks, for $x=2^j$ with $1\le j\le 8$ (so $b\le1023$), that \texttt{Y} and \texttt{W} agree after the shift, that \texttt{Y} satisfies the recurrence up to $n_0$, that the recurrence agrees with the true indicator $\chi$ at every index $n(u)$ with $u\le E_0+1$ odd (the recurrence ignores the even term $E_0$, and for $3\le m\le 8$ the first disagreement is at $u=E_0+b$), and that the $N$ in the range of (II) with $R(N)=1$ are exactly $16x+2$, $20x+1$ and $32x^2$.
+
+\paragraph{Mutation tests.} We reloaded the automata of the full run and evaluated altered versions of the sentences, each of which should be false. In this setting the original sentences \texttt{main}, \texttt{init}, \texttt{rec}, \texttt{equiv} and \texttt{split} evaluate to \texttt{TRUE}; \texttt{disjoint} evaluates to \texttt{TRUE} in the clean rebuild mentioned below. The following $15$ mutants evaluate to \texttt{FALSE}:
+\begin{itemize}
+  \item \texttt{main} without one of the two exceptional values $16x+2$ or $20x+1$, with $32x^2$ replaced by $32x^2-1$, or with an extra value;
+  \item \texttt{init} with the initial $1$ moved;
+  \item \texttt{rec} with the lag $4x+1$ replaced by $4x+2$, or $8x$ by $8x-1$, or with the rule ``exactly one'' replaced by ``at least two'';
+  \item \texttt{equiv} with the shift $8x+1$ replaced by $8x+2$;
+  \item \texttt{rec} for a copy of \texttt{Y} in which one bound of the $r=2$ branch is changed by one;
+  \item \texttt{main} with \texttt{Two} replaced by its first part only;
+  \item \texttt{split} with the branch $B_2$ altered;
+  \item \texttt{main} with $(2,2)$ or with $(2,4x+1)$ removed from \texttt{Rv};
+  \item \texttt{main} after rebuilding all $98$ classes, from a clean installation, without the carry case.
+\end{itemize}
+Two further mutants evaluate to \texttt{TRUE}, and in both cases this is expected. The altered copy of \texttt{Y} differs from \texttt{Y} only for $L\ge1$, so \texttt{init}, which concerns $L=0$, does not see it. Removing $(2,8x)$ from \texttt{Rv} does not change \texttt{main}, because there are at least two pairs at that point: the sentence \texttt{i6b8}, ``\texttt{Two} holds at $(L',u')=(2,8x)$ for every $x=2^j\ge2$'', evaluates to \texttt{TRUE}, in agreement with Lemma~\ref{lem:many}.
+
+\paragraph{Rerun.} The command file was rerun from a clean installation, with the same six \texttt{TRUE} results.
+
+\section{\texorpdfstring{Computations for other $b\equiv 3\pmod 4$}{Computations for other b = 3 mod 4}}\label{sec:comp}
+
+Theorem~\ref{thm:main} says nothing about even terms beyond $4b^2+2b-4$, and the regularity of $\U(4,2^m-1)$ remains open for every $m\ge4$. For the other $b\equiv3\pmod4$ we extended the computations of~\cite{PM} with the same method: cycle detection on the automaton of the odd terms, followed by a streaming verification of the hypotheses of~\cite[Theorem~4.1]{HKSS}.
+
+\begin{theorem}\label{thm:cert}
+For each $b$ in Table~\ref{tab:cert}, the triple $(l,p,q)$ there is a certificate in the sense of~\cite[Theorem~4.1]{HKSS}. Hence $\U(4,b)$ has exactly the three even terms $4$, $2b+4$, $4b+4$ and is regular. Its odd terms are periodic from $p$ on with minimal period $T$, and contain $O$ terms per period.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$b$ & $l$ & $p$ & $q$ & $T$ & $O$\\
+\midrule
+43 & 89 & 25\,613\,219 & 25\,618\,851 & 5\,632 & 632\\
+47 & 97 & 455 & 41\,164\,395 & 41\,163\,940 & 7\,226\,071\\
+51 & 105 & 38\,848\,911 & 38\,862\,223 & 13\,312 & 1\,488\\
+55 & 113 & 123\,001\,547 & 123\,008\,715 & 7\,168 & 856\\
+59 & 121 & 720\,685\,319 & 1\,274\,415\,903 & 553\,730\,584 & 97\,150\,536\\
+67 & 137 & 8\,479\,417\,855 & 8\,479\,435\,263 & 17\,408 & 1\,672\\
+71 & 145 & 10\,985\,337\,369 & 10\,985\,346\,585 & 9\,216 & 1\,224\\
+75 & 153 & 24\,252\,852\,191 & 24\,252\,891\,103 & 38\,912 & 3\,824\\
+79 & 161 & 95\,589\,497\,299 & 98\,063\,653\,033 & 2\,474\,155\,734 & 434\,187\,211\\
+83 & 169 & 16\,432\,798\,849 & 16\,432\,809\,601 & 10\,752 & 1\,440\\
+87 & 177 & 326\,306\,278\,371 & 326\,306\,300\,899 & 22\,528 & 2\,464\\
+91 & 185 & 924\,123\,146\,633 & 924\,123\,170\,185 & 23\,552 & 2\,816\\
+\bottomrule
+\end{tabular}
+\caption{Certificates for $\U(4,b)$, $b\equiv3\pmod 4$, $43\le b\le 91$, $b\neq63$.}\label{tab:cert}
+\end{table}
+
+For $b=63$ no cycle appears within $2\cdot10^{11}$ steps of the automaton, and for $b=95$ and $b=99$ none appears within $10^{12}$ steps.
+
+\paragraph{Two kinds of periodic behaviour (numerical observations).} In nine of the twelve cases, and for $b=19$, the period is $T=2^i(b+1)$ with $i-\lfloor\log_2 b\rfloor\in\{1,2,3\}$. Arranged in rows of length $16x$, these cycles show Pascal-triangle patterns similar to the closed formula of Section~\ref{sec:closed}, and the proportion of odd numbers in the cycle that are terms is between $0.19$ and $0.28$. For $b=47,59,79$, and for $b=7,11,23,27,35,39$, the period has no such form. For the long cycles among them ($b=39,47,59,79$) this proportion is $0.351$. Along the transient of $\U(4,43)$, and along the first $2\cdot10^9$ steps for $b=95$, it is also about $0.351$: the transient of a Pascal-type case looks like a cycle of the other type until it falls abruptly into the short cycle at $p$.
+
+\paragraph{Why $b=2^m-1$ is harder (heuristic).} Let $M$ be the largest even term and $W=M/2$ the number of bits in the state of the automaton, and let $\varrho=(p-b)/2+T/2$ be the number of steps until the state repeats. For the $16$ cases with three even terms and $23\le b\le 91$, a least-squares fit gives $\log_2\varrho\approx0.175\,W+6.7$ with correlation coefficient $0.985$. The case $b=7$, which has four even terms and $W=103$, lies close to this line: it predicts $\log_2\varrho\approx24.7$, and the observed value is $25.45$. This is what one expects from a random-looking map on about $2^{0.35W}$ effective states. For $b=2^m-1$, Theorem~\ref{thm:main} gives $W\ge 2b^2+b-2$, which is quadratic instead of linear in $b$. The same line then predicts $\log_2\varrho\approx 88$ for $b=15$, $\approx347$ for $b=31$ and $\approx1400$ for $b=63$, while up to $10^9$ steps the dynamics for these three values looks stationary, with odd-term density about $0.34$. This suggests that the absence of a detected cycle for these $b$ is not evidence against Finch's conjecture, and that a proof, rather than computation, is needed for them. We stress that this paragraph is heuristic.
+
+\section*{Data availability}
+The Walnut command file, its output, the generator of the $98$ classes, the mutation tests, the programs of Sections~\ref{sec:checks} and~\ref{sec:comp} and their outputs are available at \url{https://github.com/0xeriic/ulam-cassaigne-finch}. This preprint is archived at Zenodo, \href{https://doi.org/10.5281/zenodo.24763795}{doi:10.5281/zenodo.24763795}.
+
+\appendix
+\section{Main Walnut sentences}\label{app}
+The predicates \texttt{Y}, \texttt{Yn}, \texttt{Ym} and statement (I):
+\begin{lstlisting}
+def Y "a>=1 & b>=0 & c>=0 & d>=1 & d<=4 & ((d=1 & ((c>=3*a & c+1<=5*a & b>=1 & $disj(c-3*a,b-1)) | (c>=5*a & c+1<=5*a+b & $disj(c-5*a,b)))) | (d=2 & c>=2*a & c+1<=4*a & b>=1 & $disj(c-2*a,b-1)) | (d=3 & c>=5*a & c+1<=5*a+b & $disj(c-5*a,b)) | (d=4 & ((c+1>=2*a+b & c+2<=4*a & b>=1 & $disj(c+1-2*a,b-1)) | (c+1>=4*a+b & c+2<=6*a & b>=1 & $disj(c+1-4*a,b-1)) | (c+1=6*a & b=0))))";
+def Yn "a>=1 & b>=0 & c>=8*a+1 & c<=24*a & Ed,e (e>=1 & e<=4 & c=4*d+e & $Y(a,b,d,e))";
+def Ym "a>=1 & b>=0 & c>=8*a+1 & c<=24*a & d>=1 & d<=8*a & ((c>=8*a+1+d & $Yn(a,b,c-d)) | (c<8*a+1+d & b>=1 & $Yn(a,b-1,c+16*a-d)))";
+eval init "Aa,c ($pow2(a) & a>=2 & c>=8*a+1 & c<=24*a) => ($Yn(a,0,c) <=> c=24*a)";
+eval rec "Aa,b,c ($pow2(a) & a>=2 & b>=1 & c>=8*a+1 & c<=24*a & (b<2*a | (b=2*a & c<=16*a))) => ($Yn(a,b,c) <=> (($Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+1) & ~$Ym(a,b,c,8*a)) | (~$Ym(a,b,c,2) & $Ym(a,b,c,4*a+1) & ~$Ym(a,b,c,8*a)) | (~$Ym(a,b,c,2) & ~$Ym(a,b,c,4*a+1) & $Ym(a,b,c,8*a))))";
+\end{lstlisting}
+Here \texttt{b} is $L$, and in \texttt{Y} the variables \texttt{c}, \texttt{d} are $c$, $r$; in \texttt{Yn} and \texttt{Ym}, \texttt{c} is $s$. The shifted table \texttt{W}, its branch $B_0$, and the class $(0,0,0)$:
+\begin{lstlisting}
+def W "$pow2(a) & a>=2 & b>=0 & c>=0 & d<=3 & ((d=0 & c>=a & c+1<=3*a & b>=1 & $disj(c-a,b-1)) | (d=0 & c>=3*a & c+1<=3*a+b & $disj(c-3*a,b)) | (d=1 & c+1<=2*a & b>=1 & $disj(c,b-1)) | (d=2 & c>=3*a & c+1<=3*a+b & $disj(c-3*a,b)) | (d=3 & c+1>=b & c+2<=2*a & b>=1 & $disj(c+1,b-1)) | (d=3 & c+1>=2*a+b & c+2<=4*a & b>=1 & $disj(c+1-2*a,b-1)) | (d=3 & c+1=4*a & b=0))";
+def Wn "$pow2(a) & a>=2 & b>=0 & c<16*a & Ed,e (e<=3 & c=4*d+e & $W(a,b,d,e))";
+eval equiv "Aa,b,c ($pow2(a) & a>=2 & c<16*a) => ($Wn(a,b,c) <=> $Yn(a,b,c+8*a+1))";
+def B0 "$pow2(a) & a>=2 & b>=0 & c>=0 & d<=3 & d=0 & c>=a & c+1<=3*a & b>=1 & $disj(c-a,b-1)";
+def Wn0 "$pow2(a) & a>=2 & b>=0 & c<16*a & Ed,e (e<=3 & c=4*d+e & $B0(a,b,d,e))";
+def P000 "$pow2(a) & a>=2 & b>=0 & c<16*a & d>=0 & e<16*a & $Wn0(a,d,e) & Ef,g (g<16*a & $Wn0(a,f,g) & (d<f | (d=f & e<g)) & (d+f=b & e+g=c))";
+def X000 "$pow2(a) & a>=2 & b>=0 & c<16*a & Ed,e $P000(a,b,c,d,e)";
+def G000 "$pow2(a) & a>=2 & b>=0 & c<16*a & d>=0 & e<16*a & Ef,g ($P000(a,b,c,f,g) & (d<f | (d=f & e<g)))";
+def T000 "$pow2(a) & a>=2 & b>=0 & c<16*a & Ed,e ($P000(a,b,c,d,e) & $G000(a,b,c,d,e))";
+\end{lstlisting}
+In classes with carry the condition \texttt{(d+f=b \& e+g=c)} is replaced by \texttt{(d+f+1=b \& e+g=c+16*a)}. The final predicates and statement (II):
+\begin{lstlisting}
+def Rv "a>=1 & b=2 & (c=2 | c=4*a+1 | c=8*a)";
+def Uniq "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rv(a,b,c) & ~$Hay(a,b,c)) | (~$Rv(a,b,c) & $Hay(a,b,c) & ~$Two(a,b,c)))";
+eval main "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniq(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+\end{lstlisting}
+
+\begin{thebibliography}{99}
+\bibitem{CF} J. Cassaigne and S. R. Finch, A class of 1-additive sequences and quadratic recurrences, \emph{Experiment. Math.} 4 (1995), 49--60.
+\bibitem{FinchConj} S. R. Finch, Conjectures about $s$-additive sequences, \emph{Fibonacci Quart.} 29 (1991), 209--214.
+\bibitem{FinchPatterns} S. R. Finch, Patterns in 1-additive sequences, \emph{Experiment. Math.} 1 (1992), 57--63.
+\bibitem{Finch92} S. R. Finch, On the regularity of certain 1-additive sequences, \emph{J. Combin. Theory Ser. A} 60 (1992), 123--130.
+\bibitem{Gilson} F. Gilson, Arithmetical complexity and absoluteness of rigidity phenomena for Ulam sequences, arXiv:2511.13066 (2025).
+\bibitem{HKSS} J. Hinman, B. Kuca, A. Schlesinger and A. Sheydvasser, The unreasonable rigidity of Ulam sets, arXiv:1711.00145 (2017). Theorem numbers refer to arXiv version~1.
+\bibitem{Mousavi} H. Mousavi, Automatic theorem proving in Walnut, arXiv:1603.06017 (2016).
+\bibitem{PM} E. A. Pupaza Mateica, Regularity certificates for two-generator Ulam sequences with very long transients, Zenodo (2026), doi:10.5281/zenodo.24740667.
+\bibitem{SS} J. Schmerl and E. Spiegel, The regularity of some 1-additive sequences, \emph{J. Combin. Theory Ser. A} 66 (1994), 172--175.
+\bibitem{Shallit} J. Shallit, \emph{The Logical Approach to Automatic Sequences: Exploring Combinatorics on Words with Walnut}, London Math. Soc. Lecture Note Ser. 482, Cambridge University Press, 2022.
+\bibitem{Sheydvasser} A. Sheydvasser, The Ulam sequence of linear integer polynomials, \emph{J. Integer Seq.} 24 (2021), Article 21.10.8.
+\end{thebibliography}
+
+\end{document}

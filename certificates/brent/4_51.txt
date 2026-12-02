@@ -1,0 +1,1 @@
+4 51 CYCLE M=208 nE=3 period=13312 oddsPerPeriod=1488 preperiodStart=38848911 l=105 p=38848911 q=38862223 bound=77737758

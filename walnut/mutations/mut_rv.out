@@ -1,0 +1,20 @@
+Welcome to Walnut v8.0-alpha! Type "help;" to see all available commands.
+Starting Walnut session: Session/2026_12_02_22_10_49/
+
+[Walnut]$ def Rvy "a>=1 & b=2 & (c=4*a+1 | c=8*a)";
+Converted from brics:2 states - 10ms
+def Uniqy "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rvy(a,b,c) & ~$Hay(a,b,c)) | (~$Rvy(a,b,c) & $Hay(a,b,c) & ~$Two(a,b,c)))";
+Converted from brics:1 states - 2ms
+eval m14 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniqy(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+____
+FALSE
+def Rvx "a>=1 & b=2 & (c=2 | c=8*a)";
+def Uniqx "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rvx(a,b,c) & ~$Hay(a,b,c)) | (~$Rvx(a,b,c) & $Hay(a,b,c) & ~$Two(a,b,c)))";
+eval m15 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniqx(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+____
+FALSE
+eval i6b8 "Aa ($pow2(a) & a>=2) => $Two(a,2,8*a)";
+____
+TRUE
+
+[Walnut]$ 

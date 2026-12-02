@@ -1,0 +1,7 @@
+def Rvy "a>=1 & b=2 & (c=4*a+1 | c=8*a)";
+def Uniqy "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rvy(a,b,c) & ~$Hay(a,b,c)) | (~$Rvy(a,b,c) & $Hay(a,b,c) & ~$Two(a,b,c)))";
+eval m14 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniqy(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+def Rvx "a>=1 & b=2 & (c=2 | c=8*a)";
+def Uniqx "$pow2(a) & a>=2 & b>=0 & c<16*a & (($Rvx(a,b,c) & ~$Hay(a,b,c)) | (~$Rvx(a,b,c) & $Hay(a,b,c) & ~$Two(a,b,c)))";
+eval m15 "Aa,b,c ($pow2(a) & a>=2 & c<16*a & b>=2 & (b<2*a | (b=2*a & c+2<=16*a))) => ($Uniqx(a,b,c) <=> ((b=2 & (c=0 | c+1=4*a)) | (b=2*a & c+2=16*a)))";
+eval i6b8 "Aa ($pow2(a) & a>=2) => $Two(a,2,8*a)";

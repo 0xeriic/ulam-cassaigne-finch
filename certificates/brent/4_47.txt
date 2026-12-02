@@ -1,0 +1,1 @@
+4 47 CYCLE M=192 nE=3 period=41163940 oddsPerPeriod=7226071 preperiodStart=455 l=97 p=455 q=41164395 bound=123492730
